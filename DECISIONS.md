@@ -219,6 +219,64 @@ romaji / meaning combined. Topic + Week + State dropdowns narrow
 further. Pagination at 50 rows with a "Show more" button — kept simple
 to avoid a virtualisation library for the small deck size.
 
+---
+
+## 2026-05-20 — Phase 4 Grammar + Quiz engine
+
+### Grammar as typed TS, not MDX
+The brief mentioned MDX. We use plain TS data instead — each grammar
+point is a `GrammarPoint` object with `examples` and `practice` arrays.
+Rationale:
+
+- No build-pipeline overhead for MDX (configurator-free Tailwind v4 +
+  Next 16 is already a moving target).
+- Practice questions need to be importable as data into the quiz engine
+  — MDX would require either parsing custom JSX or duplicating questions
+  in a separate file.
+- Newline-preserved text rendering (`whitespace-pre-line`) covers the
+  multi-paragraph explanations cleanly.
+
+Trade-off: lessons can't embed arbitrary JSX. For N5, all we need is
+text + examples + practice, so we don't.
+
+### 10 grammar points hand-authored
+`lib/data/grammar-n5.ts` ships 10 core N5 points (です, ます, は, が, を,
+に, で, て-form, たい, から/まで). Each point has 3-5 examples in the
+4-line standard format and 5 practice questions (mix of MCQ + fill-in).
+Adding more is a pure data append — no UI changes required.
+
+### One QuizRunner, four entry points
+`components/quiz/quiz-runner.tsx` is the only stateful runner. Each
+entry point (lesson practice, /quiz/practice, /quiz/mock, /quiz/review)
+builds its own question array via `lib/quiz/generators.ts` and passes it
+in with a `sessionKey`. The runner remounts cleanly when sessionKey
+changes (via React `key`).
+
+### React-hooks/purity + react-hooks/refs strictness
+Next 16's eslint config enables React 19's strict purity rule. Two
+patterns triggered it:
+
+1. `Date.now()` called inline in JSX — fixed by capturing it in state
+   the moment the user clicks Start, not on every render.
+2. `Date.now()` inside `submit` defined inline in the component body —
+   the lint can't tell that submit only runs on click. Fixed by wrapping
+   submit in `useCallback` AND moving the timestamp computation inside
+   the `setState` callback (so the impure call lives inside a function
+   the rule already treats as deferred).
+
+### Question generators are stateless functions
+`grammarQuestions()` reads from the static `GRAMMAR_N5` array — same
+shape every call. `vocabMeaningQuestion(card, pool)` generates an MCQ
+with 3 distractors picked at random from the pool. `kanaReadingQuestion`
+generates one on the fly. `buildPracticeSet` composes a set with a
+declared composition (default: 50% vocab, 30% grammar, 20% kana).
+
+### Weak points = recent wrong answers
+Rather than a separate "weak deck" table, `recentWrongAnswers()` reads
+the last 20 quizAttempts rows and surfaces unique wrong prompts. Cheap
+and avoids data duplication. The same answer key matches across
+attempts, so dedup is straightforward.
+
 ### `useLiveQuery` typing: drop the SSR guard
 Initially I wrote query functions like:
 ```ts

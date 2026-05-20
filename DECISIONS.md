@@ -277,6 +277,38 @@ the last 20 quizAttempts rows and surfaces unique wrong prompts. Cheap
 and avoids data duplication. The same answer key matches across
 attempts, so dedup is straightforward.
 
+---
+
+## 2026-05-20 — Phase 5 Travel phrases + polish
+
+### Phrases as typed TS, scenarios as a sibling table
+`lib/data/phrases.ts` exports two arrays: `SCENARIOS` (id + title +
+blurb + paragraph of cultural notes) and `PHRASES` (id + JP + reading +
+romaji + English + optional phrase-level note + scenarioId). The "All"
+filter renders one section per scenario; specific filters render that
+scenario's cultural notes as a card above the list. Hand-authored from
+research, not scraped — keeps the cultural notes accurate.
+
+### Favorites in localStorage, not Dexie
+A new Dexie table just for favorites felt heavy. The favorite list is a
+small string[] of phrase ids, persisted via Zustand's `persist` middleware
+to `localStorage` under `nihongo-phrases-favorites`. Survives reloads,
+cleared by Settings → Reset all data only if I add a step to also clear
+this key (intentionally not done — phrase favorites are device-level
+preference, not learning data).
+
+### PWA offline polish — relying on Serwist defaultCache
+Serwist's `defaultCache` from `@serwist/next/worker` already covers:
+
+- Document requests via NetworkFirst (caches HTML responses after first
+  visit; serves them offline thereafter).
+- Static assets (JS / CSS / fonts / images) via StaleWhileRevalidate or
+  CacheFirst.
+
+All our pages are SSG-prerendered, so visiting each route once primes
+the cache and they're fully available offline. We didn't add custom
+runtime caching — defaults are exactly what we need.
+
 ### `useLiveQuery` typing: drop the SSR guard
 Initially I wrote query functions like:
 ```ts

@@ -44,6 +44,7 @@ export type QuizType =
   | "vocab-mcq"
   | "grammar-fill"
   | "kana-read"
+  | "listening-comp"
   | "reading-comp"
   | "mock";
 
@@ -71,6 +72,41 @@ export interface StreakLogEntry {
   minutesStudied?: number;
 }
 
+export interface DailyTaskProgress {
+  id?: number;
+  date: string;
+  taskId: string;
+  dayNumber: number;
+  title: string;
+  href: string;
+  completedAt: number;
+}
+
+export type WeakPointKind = "wrong" | "shaky";
+export type WeakPointSource =
+  | "flashcard"
+  | "grammar"
+  | "kana"
+  | "listening"
+  | "phrase"
+  | "reading"
+  | "vocab"
+  | "other";
+
+export interface StudyJournalEntry {
+  id?: number;
+  sourceType: WeakPointSource;
+  sourceId: string;
+  kind: WeakPointKind;
+  prompt: string;
+  note?: string;
+  route?: string;
+  tags: string[];
+  count: number;
+  firstMarkedAt: number;
+  lastMarkedAt: number;
+}
+
 export interface SettingsRecord {
   id: "singleton";
   startDate: string;
@@ -96,13 +132,21 @@ export const SettingsSchema = z.object({
 });
 
 export const BackupSchema = z.object({
-  version: z.literal(1),
+  version: z.union([z.literal(1), z.literal(2)]),
   exportedAt: z.number(),
   kanaProgress: z.array(z.any()),
   vocabCards: z.array(z.any()),
   quizAttempts: z.array(z.any()),
   streakLog: z.array(z.any()),
   settings: z.array(SettingsSchema),
+  dailyTaskProgress: z.array(z.any()).default([]),
+  studyJournal: z.array(z.any()).default([]),
+  localState: z
+    .object({
+      phrases: z.any().optional(),
+      kana: z.any().optional(),
+    })
+    .optional(),
 });
 
 export type BackupPayload = z.infer<typeof BackupSchema>;
@@ -113,6 +157,8 @@ class NihongoDB extends Dexie {
   quizAttempts!: Table<QuizAttempt, number>;
   streakLog!: Table<StreakLogEntry, number>;
   settings!: Table<SettingsRecord, string>;
+  dailyTaskProgress!: Table<DailyTaskProgress, number>;
+  studyJournal!: Table<StudyJournalEntry, number>;
 
   constructor() {
     super("nihongo-n5");
@@ -122,6 +168,16 @@ class NihongoDB extends Dexie {
       quizAttempts: "++id, finishedAt, type",
       streakLog: "++id, &date",
       settings: "id",
+    });
+    this.version(2).stores({
+      kanaProgress: "++id, &kana, script",
+      vocabCards: "++id, due, state, [topic+state], *tags, jlptWeek",
+      quizAttempts: "++id, finishedAt, type",
+      streakLog: "++id, &date",
+      settings: "id",
+      dailyTaskProgress: "++id, date, taskId, completedAt, &[date+taskId]",
+      studyJournal:
+        "++id, sourceType, sourceId, kind, lastMarkedAt, &[sourceType+sourceId+kind], *tags",
     });
   }
 }

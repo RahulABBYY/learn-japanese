@@ -8,7 +8,7 @@ export default function QuizLayout({ children }: { children: React.ReactNode }) 
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Quiz</h1>
         <p className="text-sm text-muted-foreground">
-          Grammar lessons, practice drills, and a timed N5 mock test. All attempts logged locally.
+          Grammar lessons, listening, reading, and exam-style drills. All attempts stay local.
         </p>
       </header>
       <QuizTabs />

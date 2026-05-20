@@ -29,8 +29,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#f9f5ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#151110" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -47,8 +47,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <ThemeSync />
         <DesktopSideNav />
         <MobileTopBar />
-        <main className="md:pl-60">
-          <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4 md:px-8 md:pt-10 md:pb-10">
+        <main className="md:pl-72">
+          <div className="mx-auto w-full max-w-5xl px-4 pb-24 pt-4 md:px-8 md:pb-10 md:pt-10">
             {children}
           </div>
         </main>

@@ -72,6 +72,7 @@ export function SettingsForm() {
       const json: unknown = JSON.parse(text);
       const result = await importBackup(json);
       await reload();
+      window.setTimeout(() => window.location.reload(), 500);
       setMsg(`Imported ${result.replaced} records. Reloading state…`);
     } catch (e) {
       setMsg(`Import failed: ${e instanceof Error ? e.message : String(e)}`);
@@ -86,6 +87,7 @@ export function SettingsForm() {
     try {
       await resetAllData();
       await load();
+      window.setTimeout(() => window.location.reload(), 400);
       setMsg("All local data cleared.");
     } catch (e) {
       setMsg(`Reset failed: ${e instanceof Error ? e.message : String(e)}`);

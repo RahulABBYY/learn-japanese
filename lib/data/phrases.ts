@@ -16,11 +16,14 @@ export interface Scenario {
   title: string;
   blurb: string;
   cultural: string;
+  tripPriority: number;
+  watchouts?: Array<{ title: string; body: string }>;
 }
 
 export const SCENARIOS: Scenario[] = [
   {
     id: "konbini",
+    tripPriority: 5,
     title: "Konbini (Convenience store)",
     blurb: "7-Eleven, Lawson, FamilyMart — daily survival tool.",
     cultural:
@@ -30,6 +33,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: "jr-shinkansen",
+    tripPriority: 2,
     title: "JR & Shinkansen",
     blurb: "Trains, IC cards, JR Pass, reserved seats.",
     cultural:
@@ -40,6 +44,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: "ryokan",
+    tripPriority: 3,
     title: "Ryokan check-in",
     blurb: "Tatami, yukata, futon, kaiseki.",
     cultural:
@@ -50,6 +55,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: "izakaya",
+    tripPriority: 4,
     title: "Izakaya & bars",
     blurb: "Ordering small plates, drinks, settling the tab.",
     cultural:
@@ -59,6 +65,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: "sushi",
+    tripPriority: 6,
     title: "Sushi counter",
     blurb: "Omakase, conveyor belt, ordering politely.",
     cultural:
@@ -69,6 +76,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: "taxi",
+    tripPriority: 7,
     title: "Taxi",
     blurb: "Calling, paying, address-by-card.",
     cultural:
@@ -78,6 +86,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: "kyoto-directions",
+    tripPriority: 8,
     title: "Asking directions (Kyoto)",
     blurb: "Finding temples, gardens, side streets.",
     cultural:
@@ -87,6 +96,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: "temple",
+    tripPriority: 9,
     title: "Temple & shrine etiquette",
     blurb: "Bowing, washing hands, omikuji.",
     cultural:
@@ -98,6 +108,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: "emergencies",
+    tripPriority: 10,
     title: "Emergencies & help",
     blurb: "Lost wallet, illness, police.",
     cultural:
@@ -106,6 +117,99 @@ export const SCENARIOS: Scenario[] = [
       "Japan's lost-and-found system is famously effective — items often come back.",
   },
 ];
+
+export const WATCHOUTS_BY_SCENARIO: Record<string, Array<{ title: string; body: string }>> = {
+  konbini: [
+    {
+      title: "Bag fees are normal",
+      body: "If you do not need one, say Fukuro wa irimasen to skip the extra charge.",
+    },
+    {
+      title: "IC card beats coins",
+      body: "Reload Suica or Pasmo early so checkout stays quick when the line is moving.",
+    },
+  ],
+  "jr-shinkansen": [
+    {
+      title: "Queue on the floor markings",
+      body: "People line up exactly where the platform arrows tell them to stand.",
+    },
+    {
+      title: "Local trains stay quiet",
+      body: "Phone calls and loud conversation stand out quickly on commuter lines.",
+    },
+  ],
+  ryokan: [
+    {
+      title: "Slippers stop before tatami",
+      body: "Walk in slippers through halls, then step out of them before you touch the room mats.",
+    },
+    {
+      title: "No tipping",
+      body: "Warm thanks matters more than cash in Japanese hospitality settings.",
+    },
+  ],
+  izakaya: [
+    {
+      title: "Otoshi is not a mistake",
+      body: "That first small dish is usually a cover charge, not a freebie.",
+    },
+    {
+      title: "One bill is common",
+      body: "Be ready to settle together and split after if the restaurant prefers one payment.",
+    },
+  ],
+  sushi: [
+    {
+      title: "Soy sauce goes on the fish",
+      body: "If you soak the rice side, the nigiri can fall apart fast.",
+    },
+    {
+      title: "Taste before adding wasabi",
+      body: "Many sushi counters already season the piece the way the chef wants it eaten.",
+    },
+  ],
+  taxi: [
+    {
+      title: "The door opens itself",
+      body: "Let the driver control the rear door instead of pulling it open by hand.",
+    },
+    {
+      title: "Screenshots beat pronunciation",
+      body: "A saved address or map pin is often faster than saying the whole destination from memory.",
+    },
+  ],
+  "kyoto-directions": [
+    {
+      title: "Temple names may be bus-first trips",
+      body: "The station is often not the last leg, especially in Kyoto.",
+    },
+    {
+      title: "A little bow is normal",
+      body: "A small thank-you bow feels natural after someone helps you.",
+    },
+  ],
+  temple: [
+    {
+      title: "Shrine and temple manners differ",
+      body: "Shinto shrines use the clap ritual; Buddhist temples generally do not.",
+    },
+    {
+      title: "Photo signs matter",
+      body: "Grounds may be fine while the main hall can be off-limits.",
+    },
+  ],
+  emergencies: [
+    {
+      title: "Koban are useful",
+      body: "Those tiny neighborhood police boxes are the right first stop for lost items or urgent directions.",
+    },
+    {
+      title: "Lost-and-found is worth trying",
+      body: "Japan is one of the best places in the world to ask whether something turned up.",
+    },
+  ],
+};
 
 export const PHRASES: Phrase[] = [
   // ---------- konbini ----------

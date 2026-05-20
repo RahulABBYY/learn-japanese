@@ -58,9 +58,9 @@ export function progressFor(
 
 export function accuracyClass(p: KanaProgressLookup): string {
   if (p.attempts === 0) return "bg-card";
-  if (p.attempts < 3) return "bg-amber-100 dark:bg-amber-950/40";
-  if (p.accuracy >= 0.9) return "bg-emerald-100 dark:bg-emerald-950/40";
-  if (p.accuracy >= 0.7) return "bg-lime-100 dark:bg-lime-950/40";
-  if (p.accuracy >= 0.5) return "bg-amber-100 dark:bg-amber-950/40";
-  return "bg-rose-100 dark:bg-rose-950/40";
+  if (p.attempts < 3) return "bg-emerald-100 dark:bg-emerald-950/30";
+  if (p.accuracy >= 0.9) return "bg-emerald-500/80 dark:bg-emerald-700/70";
+  if (p.accuracy >= 0.75) return "bg-emerald-400/70 dark:bg-emerald-800/70";
+  if (p.accuracy >= 0.5) return "bg-emerald-300/70 dark:bg-emerald-900/70";
+  return "bg-emerald-200/80 dark:bg-emerald-950/45";
 }

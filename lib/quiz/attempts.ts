@@ -14,20 +14,31 @@ export async function logQuizAttempt(
   answered: AnsweredQuestion[],
   startedAt: number,
 ): Promise<number> {
-  const db = getDb();
-  const type = summaryType(answered.map((a) => a.question));
-  const row: QuizAttempt = {
-    type,
+  return saveQuizAttempt({
+    type: summaryType(answered.map((a) => a.question)),
     startedAt,
-    finishedAt: Date.now(),
-    totalQuestions: answered.length,
-    correctCount: answered.filter((a) => a.correct).length,
-    questionResults: answered.map((a) => ({
+    results: answered.map((a) => ({
       q: a.question.prompt,
       userAnswer: a.userAnswer,
       correctAnswer: a.question.correctAnswer,
       correct: a.correct,
     })),
+  });
+}
+
+export async function saveQuizAttempt(input: {
+  type: QuizType;
+  startedAt: number;
+  results: QuizAttempt["questionResults"];
+}): Promise<number> {
+  const db = getDb();
+  const row: QuizAttempt = {
+    type: input.type,
+    startedAt: input.startedAt,
+    finishedAt: Date.now(),
+    totalQuestions: input.results.length,
+    correctCount: input.results.filter((r) => r.correct).length,
+    questionResults: input.results,
   };
   return (await db.quizAttempts.add(row)) as number;
 }

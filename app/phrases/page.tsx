@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { PhrasesView } from "@/components/phrases/phrases-view";
 
 export const metadata = { title: "Phrases · Nihongo N5" };
@@ -8,10 +9,12 @@ export default function PhrasesPage() {
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Phrases</h1>
         <p className="text-sm text-muted-foreground">
-          Travel & survival phrases for Tokyo and Kyoto. Tap a star to pin to your Favorites.
+          Travel phrases, trip-mode ordering, cultural watch-outs, and built-in shadowing drills.
         </p>
       </header>
-      <PhrasesView />
+      <Suspense fallback={null}>
+        <PhrasesView />
+      </Suspense>
     </div>
   );
 }

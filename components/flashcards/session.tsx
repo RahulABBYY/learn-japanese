@@ -1,30 +1,33 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ArrowRight, Trophy } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useSettingsStore } from "@/stores/settings-store";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { dayNumber } from "@/lib/date";
 import { getDb, type VocabCard } from "@/lib/db/schema";
+import type { FsrsGrade } from "@/lib/srs/fsrs";
 import { buildDueQueue, summarizeQueue } from "@/lib/srs/queue";
 import { applyGrade } from "@/lib/srs/session";
-import type { FsrsGrade } from "@/lib/srs/fsrs";
+import { buildMinedSentence } from "@/lib/study/mining";
+import { unlockedGrammarIdsForDay } from "@/lib/study/roadmap";
+import { cn } from "@/lib/utils";
+import { useSettingsStore } from "@/stores/settings-store";
 import { FlashcardView } from "./card-view";
 import { GradeBar } from "./grade-bar";
 import { SeedBanner } from "./seed-banner";
-import Link from "next/link";
 
 export function FlashcardSession() {
-  const settings = useSettingsStore((s) => s.settings);
-  const loaded = useSettingsStore((s) => s.loaded);
-  const load = useSettingsStore((s) => s.load);
+  const settings = useSettingsStore((state) => state.settings);
+  const loaded = useSettingsStore((state) => state.loaded);
+  const load = useSettingsStore((state) => state.load);
+  const summary = useLiveQuery(() => summarizeQueue(), []);
 
   useEffect(() => {
     void load();
   }, [load]);
-
-  const summary = useLiveQuery(() => summarizeQueue(), []);
 
   return (
     <div className="space-y-4">
@@ -39,6 +42,7 @@ export function FlashcardSession() {
           newCap={settings.dailyNewCards}
           reviewCap={settings.dailyReviewCap}
           totalInDeck={summary.total}
+          startDate={settings.startDate}
         />
       )}
     </div>
@@ -49,15 +53,18 @@ function ReviewLoop({
   newCap,
   reviewCap,
   totalInDeck,
+  startDate,
 }: {
   newCap: number;
   reviewCap: number;
   totalInDeck: number;
+  startDate: string;
 }) {
   const [queue, setQueue] = useState<VocabCard[] | null>(null);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [grading, setGrading] = useState(false);
+  const [mode, setMode] = useState<"classic" | "mining">("mining");
   const [sessionGrades, setSessionGrades] = useState<Record<FsrsGrade, number>>({
     again: 0,
     hard: 0,
@@ -66,17 +73,17 @@ function ReviewLoop({
   });
 
   const refresh = useCallback(async () => {
-    const q = await buildDueQueue({ newCap, reviewCap });
-    setQueue(q);
+    const nextQueue = await buildDueQueue({ newCap, reviewCap });
+    setQueue(nextQueue);
     setIndex(0);
     setFlipped(false);
   }, [newCap, reviewCap]);
 
   useEffect(() => {
     let cancelled = false;
-    buildDueQueue({ newCap, reviewCap }).then((q) => {
+    buildDueQueue({ newCap, reviewCap }).then((nextQueue) => {
       if (cancelled) return;
-      setQueue(q);
+      setQueue(nextQueue);
       setIndex(0);
       setFlipped(false);
     });
@@ -85,27 +92,27 @@ function ReviewLoop({
     };
   }, [newCap, reviewCap]);
 
-  const current = queue && queue[index] ? queue[index] : null;
+  const current = queue?.[index] ?? null;
   const remaining = queue ? Math.max(0, queue.length - index) : 0;
   const finished = queue !== null && queue.length > 0 && index >= queue.length;
+  const minedSentence = current
+    ? buildMinedSentence(current, unlockedGrammarIdsForDay(dayNumber(startDate)))
+    : null;
 
-  async function grade(g: FsrsGrade) {
+  async function grade(value: FsrsGrade) {
     if (!current || grading) return;
     setGrading(true);
     try {
-      await applyGrade(current, g);
-      setSessionGrades((s) => ({ ...s, [g]: s[g] + 1 }));
-      // re-fetch the latest record (it may now be back in the queue if Again).
+      await applyGrade(current, value);
+      setSessionGrades((state) => ({ ...state, [value]: state[value] + 1 }));
       const updated = await getDb().vocabCards.get(current.id!);
       const stillDueNow = !!updated && updated.due <= Date.now() && updated.state !== 0;
-      setQueue((prev) => {
-        if (!prev) return prev;
-        const next = prev.slice();
+      setQueue((existing) => {
+        if (!existing) return existing;
+        const next = existing.slice();
         if (stillDueNow && updated) {
           next[index] = updated;
-          // push to end of queue so we don't loop on the same card
           next.push(updated);
-          // remove the current slot's duplicate later
           next.splice(index, 1);
         } else {
           next.splice(index, 1);
@@ -121,9 +128,7 @@ function ReviewLoop({
   if (queue === null) {
     return (
       <Card>
-        <CardContent className="p-6 text-sm text-muted-foreground">
-          Building queue…
-        </CardContent>
+        <CardContent className="p-6 text-sm text-muted-foreground">Building queue…</CardContent>
       </Card>
     );
   }
@@ -137,7 +142,7 @@ function ReviewLoop({
             <CardTitle>Nothing due right now</CardTitle>
           </div>
           <CardDescription>
-            Come back later, or open Settings to raise the daily new-cards cap.
+            You cleared the stack. Either take the win or raise the new-card cap in Settings.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
@@ -164,8 +169,7 @@ function ReviewLoop({
             <CardTitle>Session complete</CardTitle>
           </div>
           <CardDescription>
-            again {sessionGrades.again} · hard {sessionGrades.hard} · good {sessionGrades.good} ·
-            easy {sessionGrades.easy}
+            again {sessionGrades.again} · hard {sessionGrades.hard} · good {sessionGrades.good} · easy {sessionGrades.easy}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -179,16 +183,39 @@ function ReviewLoop({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>
-          Card {index + 1} · <span className="font-medium text-foreground">{remaining} left</span>
-        </span>
-        <span>
-          {sessionGrades.again} | {sessionGrades.hard} | {sessionGrades.good} | {sessionGrades.easy}
-        </span>
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+        <div>
+          <span>
+            Card {index + 1} · <span className="font-medium text-foreground">{remaining} left</span>
+          </span>
+          <span className="ml-3">
+            {sessionGrades.again} | {sessionGrades.hard} | {sessionGrades.good} | {sessionGrades.easy}
+          </span>
+        </div>
+        <div className="inline-flex rounded-full border border-border bg-card p-1">
+          {(["classic", "mining"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setMode(value)}
+              className={cn(
+                "rounded-full px-3 py-1 transition-colors",
+                mode === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {value === "classic" ? "Classic" : "Sentence mining"}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <FlashcardView card={current} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
+      <FlashcardView
+        card={current}
+        flipped={flipped}
+        mode={mode}
+        minedSentence={minedSentence}
+        onFlip={() => setFlipped((value) => !value)}
+      />
 
       <GradeBar onGrade={grade} disabled={!flipped || grading} />
       {!flipped && (

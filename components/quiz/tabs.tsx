@@ -8,6 +8,8 @@ const TABS = [
   { href: "/quiz", label: "Lessons" },
   { href: "/quiz/practice", label: "Practice" },
   { href: "/quiz/mock", label: "Mock" },
+  { href: "/quiz/listening", label: "Listening" },
+  { href: "/quiz/reading", label: "Reading" },
   { href: "/quiz/review", label: "Weak points" },
 ];
 

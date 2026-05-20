@@ -17,7 +17,7 @@ export function FlashcardsHeader() {
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Flashcards</h1>
         <p className="text-sm text-muted-foreground">
-          N5 vocabulary via FSRS spaced repetition. All grades land in your local Dexie.
+          N5 vocabulary via FSRS spaced repetition, now with sentence-mining mode for in-context recall.
         </p>
       </header>
       <nav aria-label="Flashcards modes" className="flex gap-1 overflow-x-auto rounded-lg border border-border bg-card p-1">

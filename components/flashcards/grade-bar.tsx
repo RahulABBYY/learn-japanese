@@ -67,9 +67,12 @@ export function GradeBar({ onGrade, disabled }: GradeBarProps) {
           key={b.grade}
           type="button"
           disabled={disabled}
-          onClick={() => onGrade(b.grade)}
+          onClick={() => {
+            navigator.vibrate?.(10);
+            onGrade(b.grade);
+          }}
           className={cn(
-            "relative flex flex-col items-center gap-0.5 rounded-lg px-2 py-3 text-sm font-medium transition-colors disabled:opacity-50",
+            "relative flex flex-col items-center gap-0.5 rounded-lg px-2 py-3 text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-50",
             b.className,
           )}
         >

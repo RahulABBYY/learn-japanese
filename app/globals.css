@@ -3,48 +3,48 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
-  --primary: 222.2 47.4% 11.2%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 240 4.8% 95.9%;
-  --secondary-foreground: 240 5.9% 10%;
-  --muted: 240 4.8% 95.9%;
-  --muted-foreground: 240 3.8% 46.1%;
-  --accent: 240 4.8% 95.9%;
-  --accent-foreground: 240 5.9% 10%;
+  --background: 36 33% 98%;
+  --foreground: 191 34% 16%;
+  --card: 36 40% 99%;
+  --card-foreground: 191 34% 16%;
+  --popover: 36 40% 99%;
+  --popover-foreground: 191 34% 16%;
+  --primary: 193 57% 22%;
+  --primary-foreground: 35 54% 98%;
+  --secondary: 37 22% 93%;
+  --secondary-foreground: 191 34% 18%;
+  --muted: 37 18% 93%;
+  --muted-foreground: 191 13% 44%;
+  --accent: 10 72% 56%;
+  --accent-foreground: 35 54% 98%;
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 98%;
-  --border: 240 5.9% 90%;
-  --input: 240 5.9% 90%;
-  --ring: 240 5.9% 10%;
-  --radius: 0.75rem;
+  --border: 36 16% 86%;
+  --input: 36 16% 86%;
+  --ring: 193 57% 22%;
+  --radius: 1rem;
 }
 
 .dark {
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
-  --card: 240 10% 5%;
-  --card-foreground: 0 0% 98%;
-  --popover: 240 10% 3.9%;
-  --popover-foreground: 0 0% 98%;
-  --primary: 0 0% 98%;
-  --primary-foreground: 240 5.9% 10%;
-  --secondary: 240 3.7% 15.9%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
-  --accent: 240 3.7% 15.9%;
-  --accent-foreground: 0 0% 98%;
+  --background: 30 8% 7%;
+  --foreground: 35 30% 95%;
+  --card: 28 10% 10%;
+  --card-foreground: 35 30% 95%;
+  --popover: 28 10% 10%;
+  --popover-foreground: 35 30% 95%;
+  --primary: 188 47% 72%;
+  --primary-foreground: 30 8% 10%;
+  --secondary: 28 9% 16%;
+  --secondary-foreground: 35 30% 95%;
+  --muted: 28 9% 16%;
+  --muted-foreground: 30 12% 68%;
+  --accent: 10 78% 64%;
+  --accent-foreground: 24 18% 9%;
   --destructive: 0 62% 48%;
   --destructive-foreground: 0 0% 98%;
-  --border: 240 3.7% 15.9%;
-  --input: 240 3.7% 15.9%;
-  --ring: 240 4.9% 83.9%;
+  --border: 28 8% 18%;
+  --input: 28 8% 18%;
+  --ring: 188 47% 72%;
 }
 
 @theme inline {
@@ -73,6 +73,7 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-jp: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif;
+  --font-jp-display: "Noto Serif JP", "Shippori Mincho B1", "Yu Mincho", "Hiragino Mincho ProN", serif;
 }
 
 @layer base {
@@ -88,7 +89,10 @@
   }
 
   body {
-    background-color: hsl(var(--background));
+    background:
+      radial-gradient(circle at top left, hsl(var(--primary) / 0.08), transparent 28%),
+      radial-gradient(circle at bottom right, hsl(var(--accent) / 0.08), transparent 24%),
+      hsl(var(--background));
     color: hsl(var(--foreground));
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
@@ -101,5 +105,10 @@
 
 .jp {
   font-family: var(--font-jp), var(--font-sans);
+  font-feature-settings: "palt";
+}
+
+.jp-display {
+  font-family: var(--font-jp-display), var(--font-sans);
   font-feature-settings: "palt";
 }

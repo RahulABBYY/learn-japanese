@@ -796,6 +796,92 @@ export const GRAMMAR_N5: GrammarPoint[] = [
     ],
     tags: ["particle", "range", "core"],
   },
+  {
+    id: "counters",
+    title: "Counters - つ / 人 / 枚 / 本 / 杯",
+    pattern: "number + counter",
+    summary: "The most useful N5 counters for people, objects, long things, and cups/glasses.",
+    explanation:
+      "Japanese counts nouns with different counter words. At N5, memorize the high-frequency sets first:\n" +
+      "  • General items with つ: ひとつ / ふたつ / みっつ / よっつ / いつつ / むっつ / ななつ / やっつ / ここのつ / とお\n" +
+      "  • People: ひとり / ふたり / さんにん / よにん ...\n" +
+      "  • Flat objects such as tickets or sheets: いちまい / にまい ...\n" +
+      "  • Long cylindrical things such as bottles or umbrellas: いっぽん / にほん / さんぼん ...\n" +
+      "  • Cups / glasses: いっぱい / にはい / さんばい ...\n" +
+      "Counters are extremely common in restaurants, shops, and transport.",
+    examples: [
+      {
+        jp: "りんごを ひとつ ください。",
+        romaji: "Ringo o hitotsu kudasai.",
+        english: "One apple, please.",
+        note: "つ works as a general counter for many everyday objects.",
+      },
+      {
+        jp: "ふたりです。",
+        romaji: "Futari desu.",
+        english: "Two people.",
+        note: "Very common when entering a restaurant or hotel.",
+      },
+      {
+        jp: "きっぷを いちまい おねがいします。",
+        romaji: "Kippu o ichimai onegai shimasu.",
+        english: "One ticket, please.",
+        note: "まい counts flat objects like tickets and paper.",
+      },
+      {
+        jp: "みずを にはい ください。",
+        romaji: "Mizu o nihai kudasai.",
+        english: "Two glasses of water, please.",
+        note: "はい counts cups, bowls, and glasses.",
+      },
+    ],
+    practice: [
+      {
+        id: "counters-q1",
+        type: "mcq",
+        prompt: "Choose the correct counter for two people at a restaurant.",
+        correctAnswer: "ふたり",
+        options: ["ふたり", "にほん", "にまい", "ふたつ"],
+        explanation: "People use 人. 1 person = ひとり, 2 people = ふたり.",
+      },
+      {
+        id: "counters-q2",
+        type: "fill",
+        prompt: "One ticket, please. -> きっぷを ___ おねがいします。",
+        correctAnswer: "いちまい",
+        explanation: "Tickets are flat, so use 枚.",
+      },
+      {
+        id: "counters-q3",
+        type: "mcq",
+        prompt: "Which counter fits bottles or umbrellas?",
+        correctAnswer: "本",
+        options: ["人", "本", "杯", "枚"],
+        explanation: "本 counts long cylindrical objects.",
+      },
+      {
+        id: "counters-q4",
+        type: "fill",
+        prompt: "Three cups of coffee. -> コーヒーを ___ ください。",
+        correctAnswer: "さんばい",
+        explanation: "杯 counts cups/glasses; three is さんばい.",
+      },
+      {
+        id: "counters-q5",
+        type: "mcq",
+        prompt: "Which set is the general つ-series?",
+        correctAnswer: "ひとつ / ふたつ / みっつ",
+        options: [
+          "ひとつ / ふたつ / みっつ",
+          "ひとり / ふたり / さんにん",
+          "いちまい / にまい / さんまい",
+          "いっぱい / にはい / さんばい",
+        ],
+        explanation: "The つ-series is the flexible general-purpose counter set.",
+      },
+    ],
+    tags: ["counter", "travel", "core"],
+  },
 ];
 
 export const GRAMMAR_BY_ID = new Map(GRAMMAR_N5.map((g) => [g.id, g]));

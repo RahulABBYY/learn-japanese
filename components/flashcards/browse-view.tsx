@@ -1,8 +1,9 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { SelectNative } from "@/components/ui/select-native";
@@ -22,12 +23,18 @@ const PAGE_SIZE = 50;
 
 export function FlashcardBrowse() {
   const all = useLiveQuery(() => getDb().vocabCards.toArray(), []);
+  const searchParams = useSearchParams();
+  const queryFromUrl = searchParams.get("q") ?? "";
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(queryFromUrl);
   const [topic, setTopic] = useState<string>("");
   const [weekMax, setWeekMax] = useState<string>("");
   const [stateFilter, setStateFilter] = useState<string>("");
   const [limit, setLimit] = useState(PAGE_SIZE);
+
+  useEffect(() => {
+    setSearch(queryFromUrl);
+  }, [queryFromUrl]);
 
   const topics = useMemo(() => {
     if (!all) return [];
@@ -162,7 +169,7 @@ export function FlashcardBrowse() {
 
 function BrowseRow({ card }: { card: VocabCard }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-3">
+    <div id={`vocab-${card.id}`} className="flex scroll-mt-24 items-center gap-3 rounded-lg border border-border bg-card p-3">
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
           <span className="jp text-lg font-medium">{card.japanese}</span>

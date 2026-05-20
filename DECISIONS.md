@@ -94,3 +94,58 @@ it.
 - All real Dexie data — Phase 1 only seeds settings on first load.
 - Stroke-order SVGs — will source KanjiVG in Phase 2.
 - Vocab deck — Tanos N5 CSV ingest in Phase 3.
+
+---
+
+## 2026-05-20 — Phase 2 Kana
+
+### Stroke-order SVGs from KanjiVG, bundled offline
+We download all 150 kana code points (hiragana + katakana including
+ゃゅょャュョっッ) once via `scripts/fetch-kana-svgs.mjs` into
+`public/stroke-svgs/kana/<5-hex-code>.svg`. KanjiVG is CC BY-SA 3.0 and we
+ship attribution in `public/stroke-svgs/kana/LICENSE.txt`. The script is
+idempotent (skips existing files) and politely concurrency-limited.
+
+We chose to bundle rather than hot-fetch because the PWA must work offline,
+and ~150 small SVGs add ~200KB to the build — acceptable.
+
+### Stroke numbers toggle, not always-on
+KanjiVG's StrokeNumbers group is normally invisible. We inject a small
+inline style at fetch time to either hide it (default) or make it visible
+in 8px gray. This is a string-replace in `transformSvg()` rather than
+DOM-walking — fast enough and survives minification.
+
+### Component remount pattern for `react-hooks/set-state-in-effect`
+Next 16 ships a strict React-hooks rule that disallows calling `setState`
+synchronously inside `useEffect`. Our drills need to reset state when the
+kana scope (script + dakuten/youon toggles) changes. Rather than rely on
+in-effect resets, the parent passes a derived `key` to the session
+sub-component so it remounts cleanly on scope change:
+
+```tsx
+<RecognizeSession key={`${script}-${incDak}-${incYouon}`} pool={pool} />
+```
+
+Same pattern in `WritePractice` and `StrokeSvg`. This is cleaner than
+fighting the lint rule with disables.
+
+### Youon: composed in data, composed in display
+Youon combos (e.g. きゃ) don't have a Unicode codepoint of their own — they
+are two characters. Our data marks them as `type: "youon"` with `baseChar`
++ `smallChar` set. The stroke-order modal shows two SVG panels side-by-side
+(base + small). The Write screen falls back to the base char's SVG for
+now (composite display deferred to Phase 4 polish).
+
+### Per-character progress in Dexie, heatmap is derived
+Every drill answer writes a row in `kanaProgress` (or increments the
+existing one) — `{ kana, script, attempts, correct, lastSeenAt }`. The
+Table view subscribes via `useLiveQuery` and tints each cell using a
+6-bucket palette from `lib/kana/progress.ts:accuracyClass()`. No
+separate "heatmap page" — it's inline on the gojuuon grid where the user
+already is.
+
+### TTS reused via a small button component
+`components/kana/tts-button.tsx` wraps the `lib/tts/speech.ts` `speak()`
+call with the user's voice + rate from settings store. Used everywhere a
+kana is on screen (table, modal, drills). Disabled (40% opacity) on
+devices without `speechSynthesis`.

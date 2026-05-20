@@ -1,0 +1,8 @@
+KanjiVG stroke-order SVGs
+Source: https://github.com/KanjiVG/kanjivg
+Copyright (C) 2009-2024 Ulrich Apel.
+Licensed under Creative Commons Attribution-Share Alike 3.0 (CC BY-SA 3.0)
+https://creativecommons.org/licenses/by-sa/3.0/
+
+This bundled subset (kana only) is shipped in nihongo-n5 to support
+offline-capable stroke-order display.

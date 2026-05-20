@@ -149,3 +149,87 @@ already is.
 call with the user's voice + rate from settings store. Used everywhere a
 kana is on screen (table, modal, drills). Disabled (40% opacity) on
 devices without `speechSynthesis`.
+
+---
+
+## 2026-05-20 — Phase 3 Vocabulary + SRS
+
+### Vocab source: open-anki-jlpt-decks (MIT)
+After a few API/raw GitHub fetch attempts failed in-sandbox, the user
+manually cloned `jamsinclair/open-anki-jlpt-decks` to
+`C:/Personal/vibe/Japanese/jlpt/`. We ingest `src/n5.csv` (718 entries)
+via `scripts/build-vocab-deck.mjs`, which:
+
+1. Parses CSV (mini-RFC-4180 implementation — quotes, embedded commas).
+2. Converts kana `reading` → ASCII `romaji` with a small mapping table +
+   sokuon (っ) doubling + small-ya/yu/yo combining (kya, sha, ja, etc.).
+3. Tags each card with a `topic` via a regex lookup
+   (family/food/time/colour/travel/…) — coarse but enough for filters.
+4. Distributes cards across 20 study weeks evenly.
+5. Emits `lib/data/vocab-n5.ts` (typed `SeedVocab[]`).
+
+The upstream CSV is MIT-licensed; attribution is in the generated file's
+header. 403 of 718 cards land in topic=`null` because their meaning
+doesn't match any regex — acceptable for now since topic is only used in
+the Browse filter.
+
+### Why we built ROM instead of pulling a pre-romanised dataset
+Most public N5 datasets ship kana readings, not romaji. Writing a small
+kana→romaji function in the build script avoided introducing a runtime
+dep (like `wanakana` ~20KB) and gave us deterministic romaji
+identical to what the user types.
+
+### FSRS state stored flat on VocabCard
+The Dexie row carries the SRS fields (`due`, `stability`,
+`difficulty`, `state`, `reps`, `lapses`, `learningSteps`) inline rather
+than in a sub-object. This lets us index `due` for range queries and
+keeps the JSON export self-contained. The `due` is stored as
+ms-since-epoch (number) and serialised through `lib/srs/fsrs.ts`'s
+`serialize` / `deserialize` bridge so ts-fsrs (which uses `Date`) doesn't
+leak Date objects into IndexedDB.
+
+### Queue: reviews first, then drip-feed new cards
+`lib/srs/queue.ts:buildDueQueue()` queries
+`vocabCards.where("due").belowOrEqual(now).and(state !== New)` for
+reviews, then `state === New` for new cards. Caps from settings:
+`dailyNewCards` (default 10) and `dailyReviewCap` (default 200). Reviews
+come first because they're more time-sensitive. After an Again grade in
+the learning state, the card stays due within minutes — the session
+loop pushes the updated card to the end of the queue so the user
+re-encounters it before the session ends, mimicking Anki's "learning
+steps" flow.
+
+### Card UI: simple flip, keyboard 1-4
+Front shows just the Japanese expression (large + TTS). Tapping (or
+Space) flips to the back which shows reading, romaji, meaning, badges
+(topic / week / state), and TTS again. Four grade buttons map to FSRS's
+Again / Hard / Good / Easy. Keyboard 1-4 also grade — feels good on
+desktop, doesn't hurt on mobile (the buttons are large enough).
+
+### Heatmap derived from streakLog rows
+Every applied grade increments today's row in `streakLog`. The Stats
+heatmap renders a 13-week × 7-day grid with 5 green intensity buckets
+(0 / <10 / <30 / <60 / ≥60 reviews). The Home dashboard's streak counter
+keeps the same data source.
+
+### Browse filters + search
+A single page that loads the whole deck into memory (~718 rows × small
+struct = <300KB) and filters in JS. Search hits Japanese / reading /
+romaji / meaning combined. Topic + Week + State dropdowns narrow
+further. Pagination at 50 rows with a "Show more" button — kept simple
+to avoid a virtualisation library for the small deck size.
+
+### `useLiveQuery` typing: drop the SSR guard
+Initially I wrote query functions like:
+```ts
+useLiveQuery(async () => {
+  if (typeof window === "undefined") return null;
+  return getDb().vocabCards.toArray();
+}, []);
+```
+
+Useless: `useLiveQuery` is internally effect-based, so it only ever runs
+client-side. The null-return path only confused TS narrowing (giving us
+`T | null | undefined`). Dropped the guard — now the queries return
+`T | undefined`, which is cleaner and matches every other dexie-react
+example.
